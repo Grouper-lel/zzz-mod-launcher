@@ -36,28 +36,44 @@ public class ModInstaller
         IProgress<DownloadProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        Directory.CreateDirectory(_modsFolderPath);
-
         string tempArchivePath = Path.Combine(Path.GetTempPath(), $"zzzmod_{Guid.NewGuid():N}.zip");
         try
         {
             await DownloadFileAsync(downloadUrl, tempArchivePath, progress, cancellationToken);
-
-            string destinationFolder = Path.Combine(_modsFolderPath, SanitizeFolderName(modDisplayName));
-            if (Directory.Exists(destinationFolder))
-                Directory.Delete(destinationFolder, recursive: true);
-
-            ZipFile.ExtractToDirectory(tempArchivePath, destinationFolder);
-
-            FlattenIfSingleWrapperFolder(destinationFolder);
-
-            return destinationFolder;
+            return InstallFromArchive(tempArchivePath, modDisplayName);
         }
         finally
         {
             if (File.Exists(tempArchivePath))
                 File.Delete(tempArchivePath);
         }
+    }
+
+    /// <summary>
+    /// Installs a mod archive you already have on disk — the fallback for mods whose authors
+    /// don't enable Nexus's "Mod Manager Download" button, which is a fairly common per-file
+    /// toggle, not something tied to login or Premium status. Those still have to be downloaded
+    /// manually in the browser; this just takes it from there.
+    /// </summary>
+    public string InstallFromLocalArchive(string archivePath, string modDisplayName)
+    {
+        if (!File.Exists(archivePath))
+            throw new FileNotFoundException("That file doesn't exist.", archivePath);
+        return InstallFromArchive(archivePath, modDisplayName);
+    }
+
+    private string InstallFromArchive(string archivePath, string modDisplayName)
+    {
+        Directory.CreateDirectory(_modsFolderPath);
+
+        string destinationFolder = Path.Combine(_modsFolderPath, SanitizeFolderName(modDisplayName));
+        if (Directory.Exists(destinationFolder))
+            Directory.Delete(destinationFolder, recursive: true);
+
+        ZipFile.ExtractToDirectory(archivePath, destinationFolder);
+        FlattenIfSingleWrapperFolder(destinationFolder);
+
+        return destinationFolder;
     }
 
     private async Task DownloadFileAsync(string url, string destinationPath, IProgress<DownloadProgress>? progress, CancellationToken ct)

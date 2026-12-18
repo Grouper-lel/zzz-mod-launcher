@@ -74,6 +74,7 @@
             <DockPanel Margin="10">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
                     <Button x:Name="RefreshModsButton" Content="Refresh" Click="RefreshModsButton_Click" />
+                    <Button x:Name="InstallFromFileButton" Content="Install from downloaded zip..." Margin="10,0,0,0" Click="InstallFromFileButton_Click" />
                     <Button x:Name="LaunchButton" Content="Launch ZZZ (with mods)" Margin="10,0,0,0" Click="LaunchButton_Click" />
                 </StackPanel>
                 <ListView x:Name="InstalledModsListView" Background="{StaticResource PanelBrush}" BorderThickness="0">

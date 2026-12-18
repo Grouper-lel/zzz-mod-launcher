@@ -82,6 +82,40 @@ public partial class MainWindow : Window
         RefreshInstalledMods();
     }
 
+    private void InstallFromFileButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_modLibrary == null || string.IsNullOrWhiteSpace(_settings.ModsFolderPath))
+        {
+            MessageBox.Show(this, "Set and save the game exe path in Settings first.", "Game path needed",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Select a downloaded mod archive",
+            Filter = "Zip archives (*.zip)|*.zip",
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        // Nexus's manually-downloaded filenames are usually close enough to the mod's real
+        // name to use as-is (e.g. "Nicole_Over_Yvonne-123-1-0.zip"); rename the installed
+        // folder afterwards in the Mods tab if you want something tidier.
+        string modDisplayName = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName);
+
+        try
+        {
+            var installer = new ModInstaller(_settings.ModsFolderPath);
+            installer.InstallFromLocalArchive(dialog.FileName, modDisplayName);
+            RefreshInstalledMods();
+            MessageBox.Show(this, $"Installed '{modDisplayName}'.", "Mod installed", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Couldn't install that archive: {ex.Message}", "Install failed", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void UninstallModButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: InstalledMod mod } || _modLibrary == null) return;
