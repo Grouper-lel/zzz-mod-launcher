@@ -34,15 +34,14 @@ public partial class MainWindow : Window
     {
         ApiKeyBox.Text = _settings.NexusApiKey;
         GameDomainBox.Text = _settings.NexusGameDomain;
-        ModsFolderBox.Text = _settings.ModsFolderPath;
-        XxmiPathBox.Text = _settings.XxmiLauncherPath;
+        GameExePathBox.Text = _settings.GameExecutablePath;
     }
 
     private void RebuildModLibrary()
     {
         _modLibrary = string.IsNullOrWhiteSpace(_settings.ModsFolderPath)
             ? null
-            : new ModLibrary(_settings.ModsFolderPath);
+            : new ModLibrary(_settings.ModsFolderPath!);
     }
 
     private void RefreshInstalledMods()
@@ -61,7 +60,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            XxmiLauncherService.Launch(_settings.XxmiLauncherPath);
+            GameLauncherService.Launch(_settings.GameExecutablePath);
         }
         catch (Exception ex)
         {
@@ -131,13 +130,52 @@ public partial class MainWindow : Window
     {
         _settings.NexusApiKey = ApiKeyBox.Text.Trim();
         _settings.NexusGameDomain = GameDomainBox.Text.Trim();
-        _settings.ModsFolderPath = ModsFolderBox.Text.Trim();
-        _settings.XxmiLauncherPath = XxmiPathBox.Text.Trim();
+        _settings.GameExecutablePath = GameExePathBox.Text.Trim();
         _settings.Save();
 
         RebuildModLibrary();
         RefreshInstalledMods();
         SettingsStatusText.Text = "Saved.";
+    }
+
+    private void BrowseGameExeButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Select ZenlessZoneZero.exe",
+            Filter = "Executable (*.exe)|*.exe",
+        };
+        if (dialog.ShowDialog(this) == true)
+            GameExePathBox.Text = dialog.FileName;
+    }
+
+    private async void InstallZzmiButton_Click(object sender, RoutedEventArgs e)
+    {
+        string? installFolder = _settings.GameInstallFolder;
+        if (installFolder == null)
+        {
+            MessageBox.Show(this, "Set and save the game exe path first.", "Game path needed", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        InstallZzmiButton.IsEnabled = false;
+        var progress = new Progress<string>(msg => SettingsStatusText.Text = msg);
+        try
+        {
+            var installer = new ZzmiInstallerService();
+            string version = await installer.InstallOrUpdateAsync(installFolder, progress);
+            SettingsStatusText.Text = $"ZZMI {version} installed into {installFolder}.";
+            RebuildModLibrary();
+            RefreshInstalledMods();
+        }
+        catch (Exception ex)
+        {
+            SettingsStatusText.Text = $"ZZMI install failed: {ex.Message}";
+        }
+        finally
+        {
+            InstallZzmiButton.IsEnabled = true;
+        }
     }
 
     private async void ValidateKeyButton_Click(object sender, RoutedEventArgs e)
@@ -174,7 +212,7 @@ public partial class MainWindow : Window
     {
         if (_modLibrary == null)
         {
-            MessageBox.Show(this, "Set the XXMI Mods folder in Settings before installing mods.", "Mods folder needed",
+            MessageBox.Show(this, "Set and save the game exe path in Settings before installing mods.", "Game path needed",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -195,7 +233,7 @@ public partial class MainWindow : Window
             // fall back to the mod id until the user renames the installed folder.
             string modDisplayName = $"mod_{link.ModId}";
 
-            var installer = new ModInstaller(_settings.ModsFolderPath);
+            var installer = new ModInstaller(_settings.ModsFolderPath!); // non-null: _modLibrary == null check above already guards this
             await installer.DownloadAndInstallAsync(fileUrl, modDisplayName);
 
             RefreshInstalledMods();
