@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ZzzModLauncher</AssemblyName>
+    <RootNamespace>ZzzModLauncher</RootNamespace>
+    <!-- Drop in Assets\app.ico and uncomment to brand the exe:
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    -->
+    <!-- Lets `dotnet build` restore/compile this WPF project on a non-Windows machine too,
+         it just can't run there. Actual running/publishing still happens on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Registry access isn't inbox even on net8.0-windows; ZipFile (unpacking downloaded
+         mod archives) is inbox and needs no package. -->
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+  </ItemGroup>
+
+</Project>

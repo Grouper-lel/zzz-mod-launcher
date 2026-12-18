@@ -1,0 +1,116 @@
+<Window x:Class="ZzzModLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ZZZ Mod Launcher"
+        Width="900" Height="600"
+        Background="{StaticResource BackgroundBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Background="{StaticResource BackgroundBrush}" BorderThickness="0" Margin="12">
+
+        <!-- ===================== Installed mods + launch ===================== -->
+        <TabItem Header="Mods">
+            <DockPanel Margin="10">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button x:Name="RefreshModsButton" Content="Refresh" Click="RefreshModsButton_Click" />
+                    <Button x:Name="LaunchButton" Content="Launch ZZZ (with mods)" Margin="10,0,0,0" Click="LaunchButton_Click" />
+                </StackPanel>
+                <ListView x:Name="InstalledModsListView" Background="{StaticResource PanelBrush}" BorderThickness="0">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Mod" Width="400" DisplayMemberBinding="{Binding DisplayName}" />
+                            <GridViewColumn Header="Enabled" Width="100">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                  Click="ModEnabledCheckBox_Click"
+                                                  Tag="{Binding}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="" Width="100">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Uninstall" Click="UninstallModButton_Click" Tag="{Binding}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+
+        <!-- ===================== Browse / search Nexus ===================== -->
+        <TabItem Header="Browse Nexus">
+            <DockPanel Margin="10">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBox x:Name="SearchBox" Width="400" />
+                    <Button Content="Search" Margin="10,0,0,0" Click="SearchButton_Click" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap"
+                           Text="Results open on the Nexus website. Click the green 'Mod Manager Download' button there and it'll land back in this app automatically." />
+                <ListView x:Name="SearchResultsListView" Background="{StaticResource PanelBrush}" BorderThickness="0">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Mod" Width="350" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="Author" Width="150" DisplayMemberBinding="{Binding Author}" />
+                            <GridViewColumn Header="" Width="140">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Open on Nexus" Click="OpenModOnNexusButton_Click" Tag="{Binding}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+
+        <!-- ===================== Settings ===================== -->
+        <TabItem Header="Settings">
+            <StackPanel Margin="10" MaxWidth="500" HorizontalAlignment="Left">
+                <TextBlock Text="Nexus API key" Margin="0,0,0,4" />
+                <TextBox x:Name="ApiKeyBox" Margin="0,0,0,4" />
+                <TextBlock Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Get this from your Nexus account's API Keys settings page. Free key is fine." />
+
+                <TextBlock Text="Nexus game domain" Margin="0,0,0,4" />
+                <TextBox x:Name="GameDomainBox" Margin="0,0,0,10" />
+
+                <TextBlock Text="XXMI Mods folder" Margin="0,0,0,4" />
+                <TextBox x:Name="ModsFolderBox" Margin="0,0,0,10" />
+
+                <TextBlock Text="XXMI launcher executable" Margin="0,0,0,4" />
+                <TextBox x:Name="XxmiPathBox" Margin="0,0,0,10" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button x:Name="SaveSettingsButton" Content="Save" Click="SaveSettingsButton_Click" />
+                    <Button x:Name="ValidateKeyButton" Content="Validate key" Margin="10,0,0,0" Click="ValidateKeyButton_Click" />
+                    <Button x:Name="RegisterNxmButton" Content="Register nxm:// handler" Margin="10,0,0,0" Click="RegisterNxmButton_Click" />
+                </StackPanel>
+                <TextBlock x:Name="SettingsStatusText" Margin="0,10,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>
